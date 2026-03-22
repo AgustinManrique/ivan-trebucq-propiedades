@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ivan Trebucq Propiedades — Inmobiliaria en La Plata</title>
+  <meta name="description" content="Inmobiliaria líder en La Plata. Más de 50 administraciones activas. Alquileres, ventas y tasaciones con atención personalizada e insuperable." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#faf8f5',
+              100: '#f0ebe3',
+              200: '#e0d5c5',
+              300: '#c9b89e',
+              400: '#b59a78',
+              500: '#a68460',
+              600: '#987354',
+              700: '#7e5d46',
+              800: '#674d3d',
+              900: '#554034',
+              950: '#2d211b',
+            },
+            midnight: {
+              50: '#f4f6f7',
+              100: '#e3e7ea',
+              200: '#c9d1d8',
+              300: '#a4b1bc',
+              400: '#778999',
+              500: '#5c6e7e',
+              600: '#4f5d6b',
+              700: '#444f5a',
+              800: '#3c444d',
+              900: '#1a1f25',
+              950: '#0d1117',
+            }
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'ken-burns': 'kenburns 20s ease-in-out infinite alternate',
+            'gradient-shift': 'gradientShift 8s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            kenburns: {
+              '0%': { transform: 'scale(1) translate(0, 0)' },
+              '50%': { transform: 'scale(1.08) translate(-1%, -1%)' },
+              '100%': { transform: 'scale(1.12) translate(-2%, 0%)' },
+            },
+            gradientShift: {
+              '0%, 100%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <style>
+    /* ── Base ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0d1117;
+      color: #e3e7ea;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1f25; }
+    ::-webkit-scrollbar-thumb { background: #a68460; border-radius: 3px; }
+
+    /* ── Animated gradient background ── */
+    .gradient-bg {
+      background: linear-gradient(-45deg, #0d1117, #1a1f25, #2d211b, #1a1f25);
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease infinite;
+    }
+
+    /* ── Glassmorphism ── */
+    .glass {
+      background: rgba(26, 31, 37, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(166, 132, 96, 0.15);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* ── Ken Burns Slideshow ── */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+      will-change: transform, opacity;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      animation: kenburns 20s ease-in-out infinite alternate;
+    }
+
+    /* ── Section divider ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(166, 132, 96, 0.3), transparent);
+    }
+
+    /* ── Smooth reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    /* ── Card hover ── */
+    .card-hover {
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  box-shadow 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(166, 132, 96, 0.15);
+    }
+
+    /* ── Button shine effect ── */
+    .btn-shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.6s ease;
+    }
+    .btn-shine:hover::after {
+      left: 120%;
+    }
+
+    /* ── Stat counter ── */
+    .stat-glow {
+      text-shadow: 0 0 40px rgba(166, 132, 96, 0.4);
+    }
+
+    /* ── Map container ── */
+    .map-container {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(166, 132, 96, 0.2);
+    }
+
+    /* ── WhatsApp floating button ── */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #25D366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .whatsapp-float:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 32px rgba(37, 211, 102, 0.5);
+    }
+
+    /* ── Form inputs ── */
+    .form-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(166, 132, 96, 0.2);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #e3e7ea;
+      font-size: 0.95rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      width: 100%;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: #a68460;
+      box-shadow: 0 0 0 3px rgba(166, 132, 96, 0.15);
+    }
+    .form-input::placeholder { color: rgba(227, 231, 234, 0.35); }
+
+    /* ── Noise texture overlay ── */
+    .noise::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ── Smooth section transitions ── */
+    section {
+      position: relative;
+    }
+    section::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, var(--section-bg, transparent));
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="noise">
+
+  <!-- ═══════════════════ NAVBAR ═══════════════════ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-display font-bold text-lg transition-transform duration-300 group-hover:scale-110">
+            IT
+          </div>
+          <div class="hidden sm:block">
+            <span class="text-white font-display text-lg font-semibold tracking-wide">Ivan Trebucq</span>
+            <span class="block text-brand-400 text-[11px] tracking-[0.2em] uppercase font-medium -mt-0.5">Propiedades</span>
+          </div>
+        </a>
+
+        <!-- Desktop links -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#servicios" class="text-sm text-midnight-300 hover:text-brand-400 transition-colors duration-300">Servicios</a>
+          <a href="#nosotros" class="text-sm text-midnight-300 hover:text-brand-400 transition-colors duration-300">Nosotros</a>
+          <a href="#ubicacion" class="text-sm text-midnight-300 hover:text-brand-400 transition-colors duration-300">Ubicación</a>
+          <a href="#contacto" class="text-sm text-midnight-300 hover:text-brand-400 transition-colors duration-300">Contacto</a>
+          <a href="#contacto" class="btn-shine px-6 py-2.5 bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-medium rounded-full hover:from-brand-500 hover:to-brand-600 transition-all duration-300">
+            Consultá Ahora
+          </a>
+        </div>
+
+        <!-- Mobile menu button -->
+        <button id="menu-toggle" class="md:hidden text-white p-2" aria-label="Menú">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden glass">
+      <div class="px-6 py-6 space-y-4">
+        <a href="#servicios" class="block text-midnight-200 hover:text-brand-400 transition-colors">Servicios</a>
+        <a href="#nosotros" class="block text-midnight-200 hover:text-brand-400 transition-colors">Nosotros</a>
+        <a href="#ubicacion" class="block text-midnight-200 hover:text-brand-400 transition-colors">Ubicación</a>
+        <a href="#contacto" class="block text-midnight-200 hover:text-brand-400 transition-colors">Contacto</a>
+        <a href="#contacto" class="block text-center px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-full font-medium">
+          Consultá Ahora
+        </a>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <section id="hero" class="relative h-screen min-h-[700px] flex items-center overflow-hidden">
+    <!-- Ken Burns Slideshow -->
+    <div class="absolute inset-0">
+      <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80')"></div>
+      <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=80')"></div>
+      <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80')"></div>
+      <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1920&q=80')"></div>
+    </div>
+
+    <!-- Dark overlay with gradient -->
+    <div class="absolute inset-0 bg-gradient-to-b from-midnight-950/80 via-midnight-950/60 to-midnight-950"></div>
+
+    <!-- Subtle animated gradient overlay -->
+    <div class="absolute inset-0 opacity-30 gradient-bg"></div>
+
+    <!-- Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 w-full">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-light mb-8">
+          <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+          <span class="text-brand-300 text-sm font-medium tracking-wide">Inmobiliaria líder en La Plata</span>
+        </div>
+
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.1] mb-6">
+          Tu próxima propiedad,
+          <span class="block mt-2">
+            <span class="bg-gradient-to-r from-brand-400 via-brand-300 to-brand-500 bg-clip-text text-transparent">nuestra prioridad.</span>
+          </span>
+        </h1>
+
+        <p class="text-lg sm:text-xl text-midnight-300 max-w-xl mb-10 leading-relaxed font-light">
+          Más de 50 administraciones activas y una trayectoria sólida en La Plata.
+          Atención personalizada que marca la diferencia en cada operación.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="#contacto" class="btn-shine inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-700 text-white font-semibold rounded-full text-base hover:from-brand-400 hover:to-brand-600 transition-all duration-300 shadow-lg shadow-brand-700/25">
+            <span>Quiero asesorarme</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </a>
+          <a href="#servicios" class="inline-flex items-center justify-center gap-2 px-8 py-4 glass-light text-white font-medium rounded-full text-base hover:bg-white/10 transition-all duration-300">
+            <span>Ver servicios</span>
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator (hidden on mobile to avoid overlap) -->
+    <div class="hidden sm:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 animate-float">
+      <span class="text-midnight-400 text-xs tracking-widest uppercase">Scroll</span>
+      <div class="w-px h-8 bg-gradient-to-b from-brand-500 to-transparent"></div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ STATS ═══════════════════ -->
+  <section id="nosotros" class="relative py-24 lg:py-32 gradient-bg">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <!-- Section header -->
+      <div class="text-center mb-20 reveal">
+        <span class="text-brand-400 text-sm font-semibold tracking-[0.2em] uppercase">Nuestra trayectoria</span>
+        <h2 class="font-display text-4xl lg:text-5xl font-bold text-white mt-4 mb-6">
+          Números que respaldan<br />
+          <span class="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">nuestra gestión</span>
+        </h2>
+        <p class="text-midnight-300 max-w-2xl mx-auto text-lg leading-relaxed">
+          Cada cifra refleja la confianza de quienes nos eligen. Trabajamos para que cada cliente reciba una atención insuperable.
+        </p>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Stat 1 -->
+        <div class="reveal glass rounded-2xl p-8 text-center card-hover group">
+          <div class="w-14 h-14 mx-auto mb-5 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors duration-300">
+            <i data-lucide="building-2" class="w-7 h-7 text-brand-400"></i>
+          </div>
+          <div class="font-display text-5xl font-bold text-white stat-glow mb-2" data-count="50">0</div>
+          <div class="text-brand-400 text-sm font-semibold tracking-wider uppercase">Administraciones</div>
+          <p class="text-midnight-400 text-sm mt-2">Activas en La Plata</p>
+        </div>
+
+        <!-- Stat 2 -->
+        <div class="reveal glass rounded-2xl p-8 text-center card-hover group" style="--delay: 0.1s">
+          <div class="w-14 h-14 mx-auto mb-5 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors duration-300">
+            <i data-lucide="handshake" class="w-7 h-7 text-brand-400"></i>
+          </div>
+          <div class="font-display text-5xl font-bold text-white stat-glow mb-2" data-count="200">0</div>
+          <div class="text-brand-400 text-sm font-semibold tracking-wider uppercase">Operaciones</div>
+          <p class="text-midnight-400 text-sm mt-2">Concretadas con éxito</p>
+        </div>
+
+        <!-- Stat 3 -->
+        <div class="reveal glass rounded-2xl p-8 text-center card-hover group" style="--delay: 0.2s">
+          <div class="w-14 h-14 mx-auto mb-5 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors duration-300">
+            <i data-lucide="clock" class="w-7 h-7 text-brand-400"></i>
+          </div>
+          <div class="font-display text-5xl font-bold text-white stat-glow mb-2" data-count="24">0</div>
+          <div class="text-brand-400 text-sm font-semibold tracking-wider uppercase">Horas</div>
+          <p class="text-midnight-400 text-sm mt-2">Tiempo de respuesta</p>
+        </div>
+
+        <!-- Stat 4 -->
+        <div class="reveal glass rounded-2xl p-8 text-center card-hover group" style="--delay: 0.3s">
+          <div class="w-14 h-14 mx-auto mb-5 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors duration-300">
+            <i data-lucide="star" class="w-7 h-7 text-brand-400"></i>
+          </div>
+          <div class="font-display text-5xl font-bold text-white stat-glow mb-2" data-count="100">0</div>
+          <div class="text-brand-400 text-sm font-semibold tracking-wider uppercase">% Compromiso</div>
+          <p class="text-midnight-400 text-sm mt-2">Con cada cliente</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+
+  <!-- ═══════════════════ SERVICIOS ═══════════════════ -->
+  <section id="servicios" class="relative py-24 lg:py-32" style="--section-bg: #0d1117;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <!-- Section header -->
+      <div class="text-center mb-20 reveal">
+        <span class="text-brand-400 text-sm font-semibold tracking-[0.2em] uppercase">Servicios</span>
+        <h2 class="font-display text-4xl lg:text-5xl font-bold text-white mt-4 mb-6">
+          Soluciones inmobiliarias<br />
+          <span class="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">a tu medida</span>
+        </h2>
+        <p class="text-midnight-300 max-w-2xl mx-auto text-lg leading-relaxed">
+          Ofrecemos un servicio integral, acompañándote en cada paso con transparencia, profesionalismo y dedicación.
+        </p>
+      </div>
+
+      <!-- Services grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Alquileres -->
+        <div class="reveal glass rounded-3xl overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80"
+                 alt="Alquileres en La Plata"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-950 via-midnight-950/20 to-transparent"></div>
+            <div class="absolute top-4 left-4 px-3 py-1.5 rounded-full glass-light text-xs text-brand-300 font-semibold tracking-wider uppercase">
+              Alquileres
+            </div>
+          </div>
+          <div class="p-8">
+            <h3 class="font-display text-2xl font-semibold text-white mb-3">Alquileres</h3>
+            <p class="text-midnight-300 leading-relaxed mb-6">
+              Gestionamos tu propiedad con un seguimiento constante. Búsqueda de inquilinos, contratos y administración integral para que no te preocupes por nada.
+            </p>
+            <a href="#contacto" class="inline-flex items-center gap-2 text-brand-400 font-medium hover:text-brand-300 transition-colors group/link">
+              <span>Consultar</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover/link:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Ventas -->
+        <div class="reveal glass rounded-3xl overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80"
+                 alt="Ventas de propiedades"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-950 via-midnight-950/20 to-transparent"></div>
+            <div class="absolute top-4 left-4 px-3 py-1.5 rounded-full glass-light text-xs text-brand-300 font-semibold tracking-wider uppercase">
+              Ventas
+            </div>
+          </div>
+          <div class="p-8">
+            <h3 class="font-display text-2xl font-semibold text-white mb-3">Ventas</h3>
+            <p class="text-midnight-300 leading-relaxed mb-6">
+              Vendé tu propiedad al mejor precio del mercado. Estrategia de difusión, asesoramiento legal y acompañamiento hasta la escrituración.
+            </p>
+            <a href="#contacto" class="inline-flex items-center gap-2 text-brand-400 font-medium hover:text-brand-300 transition-colors group/link">
+              <span>Consultar</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover/link:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tasaciones -->
+        <div class="reveal glass rounded-3xl overflow-hidden card-hover group">
+          <div class="relative h-56 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80"
+                 alt="Tasaciones profesionales"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-950 via-midnight-950/20 to-transparent"></div>
+            <div class="absolute top-4 left-4 px-3 py-1.5 rounded-full glass-light text-xs text-brand-300 font-semibold tracking-wider uppercase">
+              Tasaciones
+            </div>
+          </div>
+          <div class="p-8">
+            <h3 class="font-display text-2xl font-semibold text-white mb-3">Tasaciones</h3>
+            <p class="text-midnight-300 leading-relaxed mb-6">
+              Conocé el valor real de tu inmueble con un análisis profesional del mercado platense. Tasaciones precisas y actualizadas.
+            </p>
+            <a href="#contacto" class="inline-flex items-center gap-2 text-brand-400 font-medium hover:text-brand-300 transition-colors group/link">
+              <span>Consultar</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover/link:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+
+  <!-- ═══════════════════ POR QUÉ ELEGIRNOS ═══════════════════ -->
+  <section class="relative py-24 lg:py-32 gradient-bg">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <!-- Image -->
+        <div class="reveal relative">
+          <div class="relative rounded-3xl overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80"
+                 alt="Edificio moderno en La Plata"
+                 class="w-full h-[500px] object-cover" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-tr from-midnight-950/60 to-transparent"></div>
+          </div>
+          <!-- Floating card -->
+          <div class="absolute -bottom-6 -right-6 lg:-right-10 glass rounded-2xl p-6 max-w-[240px] animate-float">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-full bg-brand-500/20 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-5 h-5 text-brand-400"></i>
+              </div>
+              <span class="text-white font-semibold text-sm">Confianza total</span>
+            </div>
+            <p class="text-midnight-400 text-xs leading-relaxed">Cada operación con la transparencia que merecés.</p>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="reveal">
+          <span class="text-brand-400 text-sm font-semibold tracking-[0.2em] uppercase">¿Por qué elegirnos?</span>
+          <h2 class="font-display text-4xl lg:text-5xl font-bold text-white mt-4 mb-8">
+            Atención que<br />
+            <span class="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">marca la diferencia</span>
+          </h2>
+
+          <div class="space-y-6">
+            <div class="flex gap-4 group">
+              <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+                <i data-lucide="heart-handshake" class="w-6 h-6 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold mb-1">Trato personalizado</h4>
+                <p class="text-midnight-400 text-sm leading-relaxed">Cada cliente es único. Adaptamos nuestro servicio a tus necesidades específicas, con una atención cercana y dedicada.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4 group">
+              <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+                <i data-lucide="map-pin" class="w-6 h-6 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold mb-1">Expertos en La Plata</h4>
+                <p class="text-midnight-400 text-sm leading-relaxed">Conocemos cada barrio, cada zona y cada oportunidad del mercado platense como nadie.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4 group">
+              <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+                <i data-lucide="clock" class="w-6 h-6 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold mb-1">Respuesta inmediata</h4>
+                <p class="text-midnight-400 text-sm leading-relaxed">Estamos disponibles cuando nos necesitás. Respuestas rápidas y soluciones efectivas.</p>
+              </div>
+            </div>
+
+            <div class="flex gap-4 group">
+              <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+                <i data-lucide="file-check" class="w-6 h-6 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold mb-1">Gestión integral</h4>
+                <p class="text-midnight-400 text-sm leading-relaxed">Desde la tasación hasta la firma, nos encargamos de todo el proceso para que vos solo disfrutes del resultado.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+
+  <!-- ═══════════════════ UBICACIÓN ═══════════════════ -->
+  <section id="ubicacion" class="relative py-24 lg:py-32" style="--section-bg: #0d1117;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <!-- Info -->
+        <div class="reveal">
+          <span class="text-brand-400 text-sm font-semibold tracking-[0.2em] uppercase">Ubicación</span>
+          <h2 class="font-display text-4xl lg:text-5xl font-bold text-white mt-4 mb-6">
+            Encontranos en el<br />
+            <span class="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">corazón de La Plata</span>
+          </h2>
+          <p class="text-midnight-300 text-lg leading-relaxed mb-8">
+            Nuestra oficina está ubicada en una zona céntrica y accesible, para que puedas visitarnos cuando lo necesites.
+          </p>
+
+          <div class="space-y-5">
+            <div class="flex items-start gap-4">
+              <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-brand-500/10 flex items-center justify-center">
+                <i data-lucide="map-pin" class="w-5 h-5 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold text-sm">Dirección</h4>
+                <p class="text-midnight-400 text-sm">Calle 48 N° 928, entre 13 y 14, La Plata, Buenos Aires</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-brand-500/10 flex items-center justify-center">
+                <i data-lucide="clock" class="w-5 h-5 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold text-sm">Horarios</h4>
+                <p class="text-midnight-400 text-sm">Lunes a Viernes: 9:00 - 18:00</p>
+                <p class="text-midnight-400 text-sm">Sábados: 9:00 - 13:00</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-brand-500/10 flex items-center justify-center">
+                <i data-lucide="phone" class="w-5 h-5 text-brand-400"></i>
+              </div>
+              <div>
+                <h4 class="text-white font-semibold text-sm">Teléfono</h4>
+                <p class="text-midnight-400 text-sm">+54 221 488-1663</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="reveal">
+          <div class="map-container shadow-2xl">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1636.5!2d-57.9544!3d-34.9215!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95a2e62b1b5e0e45%3A0x0!2sCalle%2048%20928%2C%20La%20Plata!5e0!3m2!1ses!2sar!4v1"
+              width="100%"
+              height="450"
+              style="border:0; filter: invert(90%) hue-rotate(180deg) brightness(0.95) contrast(0.9);"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Ubicación de Ivan Trebucq Propiedades">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+
+  <!-- ═══════════════════ CONTACTO ═══════════════════ -->
+  <section id="contacto" class="relative py-24 lg:py-32 gradient-bg">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <!-- Section header -->
+      <div class="text-center mb-16 reveal">
+        <span class="text-brand-400 text-sm font-semibold tracking-[0.2em] uppercase">Contacto</span>
+        <h2 class="font-display text-4xl lg:text-5xl font-bold text-white mt-4 mb-6">
+          Hablemos de tu<br />
+          <span class="bg-gradient-to-r from-brand-400 to-brand-300 bg-clip-text text-transparent">próximo paso</span>
+        </h2>
+        <p class="text-midnight-300 max-w-2xl mx-auto text-lg leading-relaxed">
+          Escribinos y te respondemos a la brevedad. Tu consulta es importante para nosotros.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10">
+        <!-- Form -->
+        <div class="lg:col-span-3 reveal">
+          <form id="contact-form" class="glass rounded-3xl p-8 lg:p-10 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label for="name" class="block text-sm text-midnight-300 mb-2 font-medium">Nombre completo</label>
+                <input type="text" id="name" name="name" placeholder="Tu nombre" class="form-input" required />
+              </div>
+              <div>
+                <label for="email" class="block text-sm text-midnight-300 mb-2 font-medium">Email</label>
+                <input type="email" id="email" name="email" placeholder="tu@email.com" class="form-input" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="phone" class="block text-sm text-midnight-300 mb-2 font-medium">Teléfono</label>
+              <input type="tel" id="phone" name="phone" placeholder="+54 221 488-1663" class="form-input" />
+            </div>
+
+            <div>
+              <label for="service" class="block text-sm text-midnight-300 mb-2 font-medium">¿Qué servicio te interesa?</label>
+              <select id="service" name="service" class="form-input appearance-none cursor-pointer">
+                <option value="" class="bg-midnight-900">Seleccioná una opción</option>
+                <option value="alquiler" class="bg-midnight-900">Alquiler</option>
+                <option value="venta" class="bg-midnight-900">Venta</option>
+                <option value="tasacion" class="bg-midnight-900">Tasación</option>
+                <option value="administracion" class="bg-midnight-900">Administración</option>
+                <option value="otro" class="bg-midnight-900">Otro</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="message" class="block text-sm text-midnight-300 mb-2 font-medium">Mensaje</label>
+              <textarea id="message" name="message" rows="4" placeholder="Contanos en qué podemos ayudarte..." class="form-input resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="btn-shine w-full py-4 bg-gradient-to-r from-brand-500 to-brand-700 text-white font-semibold rounded-xl text-base hover:from-brand-400 hover:to-brand-600 transition-all duration-300 shadow-lg shadow-brand-700/25 flex items-center justify-center gap-2">
+              <span>Enviar por WhatsApp</span>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </button>
+
+            <!-- Success message -->
+            <div id="form-success" class="hidden text-center py-4">
+              <div class="inline-flex items-center gap-2 text-green-400 font-medium">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                <span>¡Mensaje enviado! Te contactaremos pronto.</span>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Contact cards -->
+        <div class="lg:col-span-2 space-y-6 reveal">
+          <!-- WhatsApp card -->
+          <a href="https://wa.me/542214881663?text=Hola%2C%20quiero%20consultar%20sobre%20sus%20servicios" target="_blank" rel="noopener"
+             class="glass rounded-2xl p-6 flex items-center gap-5 card-hover block group">
+            <div class="flex-shrink-0 w-14 h-14 rounded-xl bg-green-500/15 flex items-center justify-center group-hover:bg-green-500/25 transition-colors">
+              <svg class="w-7 h-7 text-green-400" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-white font-semibold">WhatsApp directo</h4>
+              <p class="text-midnight-400 text-sm">Escribinos y te respondemos tu consulta</p>
+            </div>
+            <i data-lucide="external-link" class="w-4 h-4 text-midnight-500 ml-auto"></i>
+          </a>
+
+          <!-- Email card -->
+          <a href="mailto:trebucqinmuebles@gmail.com" class="glass rounded-2xl p-6 flex items-center gap-5 card-hover block group">
+            <div class="flex-shrink-0 w-14 h-14 rounded-xl bg-brand-500/10 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+              <i data-lucide="mail" class="w-7 h-7 text-brand-400"></i>
+            </div>
+            <div>
+              <h4 class="text-white font-semibold">Email</h4>
+              <p class="text-midnight-400 text-sm">trebucqinmuebles@gmail.com</p>
+            </div>
+            <i data-lucide="external-link" class="w-4 h-4 text-midnight-500 ml-auto"></i>
+          </a>
+
+          <!-- Office card -->
+          <div class="glass rounded-2xl p-6 flex items-center gap-5 group">
+            <div class="flex-shrink-0 w-14 h-14 rounded-xl bg-brand-500/10 flex items-center justify-center">
+              <i data-lucide="building" class="w-7 h-7 text-brand-400"></i>
+            </div>
+            <div>
+              <h4 class="text-white font-semibold">Oficina</h4>
+              <p class="text-midnight-400 text-sm">Calle 48 N° 928, e/ 13 y 14<br/>La Plata, Buenos Aires</p>
+            </div>
+          </div>
+
+          <!-- Social media -->
+          <div class="glass rounded-2xl p-6">
+            <h4 class="text-white font-semibold mb-4">Encontranos también en:</h4>
+            <div class="flex gap-3">
+              <a href="https://www.facebook.com/profile.php?id=100063756612209" target="_blank" rel="noopener" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center hover:bg-brand-500/20 transition-colors" aria-label="Facebook">
+                <i data-lucide="facebook" class="w-5 h-5 text-midnight-300 hover:text-brand-400"></i>
+              </a>
+              <a href="https://www.zonaprop.com.ar/inmobiliarias/ivan-trebucq_30561659-inmuebles.html" target="_blank" rel="noopener" class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center hover:bg-brand-500/20 transition-colors" aria-label="ZonaProp">
+                <i data-lucide="home" class="w-5 h-5 text-midnight-300 hover:text-brand-400"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer class="relative py-12 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-display font-bold text-sm">
+            IT
+          </div>
+          <div>
+            <span class="text-white font-display font-semibold">Ivan Trebucq</span>
+            <span class="text-brand-400 text-[10px] tracking-[0.2em] uppercase block -mt-0.5">Propiedades</span>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-midnight-400">
+          <a href="#servicios" class="hover:text-brand-400 transition-colors">Servicios</a>
+          <a href="#nosotros" class="hover:text-brand-400 transition-colors">Nosotros</a>
+          <a href="#ubicacion" class="hover:text-brand-400 transition-colors">Ubicación</a>
+          <a href="#contacto" class="hover:text-brand-400 transition-colors">Contacto</a>
+        </div>
+
+        <!-- Copyright -->
+        <p class="text-midnight-500 text-sm">
+          &copy; 2026 Ivan Trebucq Propiedades
+        </p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ═══════════════════ WHATSAPP FLOAT ═══════════════════ -->
+  <a href="https://wa.me/542214881663?text=Hola%2C%20quiero%20consultar%20sobre%20sus%20servicios"
+     target="_blank" rel="noopener"
+     class="whatsapp-float"
+     aria-label="Contactar por WhatsApp">
+    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+
+
+  <!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+  <script>
+    // ── Initialize Lucide icons ──
+    lucide.createIcons();
+
+    // ── Navbar scroll effect ──
+    const navbar = document.getElementById('navbar');
+    let lastScroll = 0;
+
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.scrollY;
+
+      if (currentScroll > 80) {
+        navbar.classList.add('glass');
+        navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.3)';
+      } else {
+        navbar.classList.remove('glass');
+        navbar.style.boxShadow = 'none';
+      }
+
+      lastScroll = currentScroll;
+    });
+
+    // ── Mobile menu toggle ──
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu when clicking a link
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // ── Ken Burns Slideshow ──
+    const slides = document.querySelectorAll('.hero-slide');
+    let currentSlide = 0;
+
+    function nextSlide() {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }
+
+    setInterval(nextSlide, 6000);
+
+    // ── GSAP ScrollTrigger Animations ──
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Reveal animations
+    gsap.utils.toArray('.reveal').forEach((el, i) => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 50 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 85%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    // ── Counter Animation ──
+    const counters = document.querySelectorAll('[data-count]');
+
+    counters.forEach(counter => {
+      const target = parseInt(counter.getAttribute('data-count'));
+      const prefix = counter.getAttribute('data-prefix') || '';
+      const suffix = counter.getAttribute('data-suffix') || '';
+
+      ScrollTrigger.create({
+        trigger: counter,
+        start: 'top 80%',
+        onEnter: () => {
+          gsap.to({ val: 0 }, {
+            val: target,
+            duration: 2,
+            ease: 'power2.out',
+            onUpdate: function() {
+              counter.textContent = prefix + Math.round(this.targets()[0].val) + '+';
+            }
+          });
+        },
+        once: true
+      });
+    });
+
+    // ── Parallax on hero content ──
+    gsap.to('#hero .relative.z-10', {
+      y: 100,
+      opacity: 0.3,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      }
+    });
+
+    // ── Form handling ──
+    const contactForm = document.getElementById('contact-form');
+    const formSuccess = document.getElementById('form-success');
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const service = document.getElementById('service').value;
+      const message = document.getElementById('message').value.trim();
+
+      let text = `Hola, soy *${name}*`;
+      if (service) text += `\nMe interesa consultar por: *${service}*`;
+      if (message) text += `\n\n${message}`;
+      if (email) text += `\n\nEmail: ${email}`;
+      if (phone) text += `\nTeléfono: ${phone}`;
+
+      const url = `https://wa.me/542214881663?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    });
+
+    // ── Smooth scroll for anchor links ──
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
